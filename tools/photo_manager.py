@@ -14,6 +14,9 @@ import threading
 import subprocess
 
 REMOTE = 'https://github.com/B3NGU1/bengrierson.com.git'
+MAX_IMAGE_BYTES = 30 * 1024 * 1024
+# Base64 expands 30 MiB to 40 MiB; leave room for JSON and captions.
+MAX_REQUEST_BYTES = 41 * 1024 * 1024
 
 
 def publish(root):
@@ -86,8 +89,8 @@ def create_server(root=None, port=8773):
                 raise ValueError('Invalid metadata')
             payload[field] = value.strip()
         raw = base64.b64decode(payload['data'], validate=True)
-        if len(raw) > 20 * 1024 * 1024:
-            raise ValueError('Image exceeds 20 MB')
+        if len(raw) > MAX_IMAGE_BYTES:
+            raise ValueError('Image exceeds 30 MB')
         with Image.open(io.BytesIO(raw)) as source:
             if source.format not in ('JPEG', 'PNG', 'WEBP'):
                 raise ValueError('Use JPEG, PNG or WebP')
@@ -156,9 +159,9 @@ def create_server(root=None, port=8773):
                 length = int(self.headers.get('Content-Length', '0'))
             except ValueError:
                 length = -1
-            if length < 0 or length > 30 * 1024 * 1024 or self.headers.get('Transfer-Encoding'):
+            if length < 0 or length > MAX_REQUEST_BYTES or self.headers.get('Transfer-Encoding'):
                 self.close_connection = True
-                return self.reply(413, {'error': 'Request exceeds 30 MB or invalid length'})
+                return self.reply(413, {'error': 'Request exceeds 41 MB or invalid length'})
             if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
                 self.close_connection = True
                 return self.reply(415, {'error': 'Expected application/json'})

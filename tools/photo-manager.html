@@ -26,7 +26,7 @@ figcaption { margin-top: 8px; overflow-wrap: anywhere; } figcaption p { margin: 
 <h1>Manage photos</h1>
 <p class="muted">A private tool on this computer. Uploads stay local until you choose Publish.</p>
 <form id="upload-form">
-<div id="drop"><strong>Drop photos here</strong><p class="muted">JPEG, PNG or WebP · up to 20 MB each · max 40 megapixels</p><label for="files">Or choose photos</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+<div id="drop"><strong>Drop photos here</strong><p class="muted">JPEG, PNG or WebP · up to 30 MB each · max 40 megapixels</p><label for="files">Or choose photos</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
 <div class="fields">
 <label>Location <input id="location" maxlength="200" placeholder="Optional"></label>
 <label>Year <input id="year" maxlength="20" placeholder="Optional"></label>
@@ -87,7 +87,7 @@ $('upload-form').addEventListener('submit', async event => {
   const batch = pending.slice();
   try {
     for (const file of batch) {
-      if (file.size > 20 * 1024 * 1024) throw new Error(`${file.name}: exceeds 20 MB.`);
+      if (file.size > 30 * 1024 * 1024) throw new Error(`${file.name}: exceeds 30 MB.`);
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error(`${file.name}: use JPEG, PNG or WebP.`);
       report(`Preparing ${count + 1} of ${batch.length}…`);
       const metadata = Object.fromEntries(['location', 'year', 'camera', 'alt'].map(key => [key, $(key).value.trim()]));

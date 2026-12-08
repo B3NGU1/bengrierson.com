@@ -13,7 +13,7 @@ You can also send photos and captions to Hermes and ask it to add and publish th
 
 ### Privacy and limits
 
-- JPEG, PNG and WebP only; up to 20 MB and 40 megapixels per photo. The manager rotates using EXIF orientation, resizes to a maximum edge of 2,000 pixels, and writes a new RGB JPEG at quality 85. GPS, EXIF and other original metadata are stripped. The original source file is untouched.
+- JPEG, PNG and WebP only; up to 30 MB and 40 megapixels per photo. The manager rotates using EXIF orientation, resizes to a maximum edge of 2,000 pixels, and writes a new RGB JPEG at quality 85. GPS, EXIF and other original metadata are stripped. The original source file is untouched.
 - **Images and captions become public**, including in this public repository and its history. Removing a gallery entry keeps the image file; previously published files remain accessible. Removal is not private-data erasure. Never publish sensitive images or captions.
 - Drafts persist on this computer in the manifest and image folder. The local gallery includes both drafts and previously published images. A batch that fails partway keeps successful photos and reports how many; remaining selections can be retried.
 - The manager binds only to `127.0.0.1`, requires same-origin browser mutations, and does not serve arbitrary repository files. Trusted local processes still have access. Stop it with **Control-C** in Terminal.

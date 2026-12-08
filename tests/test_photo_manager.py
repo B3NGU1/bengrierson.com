@@ -42,11 +42,16 @@ class ManagerTests(unittest.TestCase):
         defaults = {'Host': self.host, 'Origin': 'http://' + self.host, 'Content-Type': 'application/json'}
         defaults.update(headers or {})
         conn = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
-        conn.request(method, path, body=body, headers=defaults)
-        response = conn.getresponse()
-        result = (response.status, response.read(), dict(response.getheaders()))
-        conn.close()
-        return result
+        try:
+            try:
+                conn.request(method, path, body=body, headers=defaults)
+            except (BrokenPipeError, ConnectionResetError):
+                # An early HTTP rejection may close while a large body is sending.
+                pass
+            response = conn.getresponse()
+            return response.status, response.read(), dict(response.getheaders())
+        finally:
+            conn.close()
 
     def image_payload(self, size=(2400, 1200), fmt='JPEG'):
         image = Image.new('RGB', size, 'red')
@@ -79,7 +84,7 @@ class ManagerTests(unittest.TestCase):
         payload = self.image_payload(size=(20, 10))
         for headers in [{'Origin': 'http://evil.example'}, {'Origin': ''}, {'Host': 'evil.example'}]:
             self.assertEqual(self.request('POST', '/api/photos', payload, headers)[0], 403)
-        self.assertEqual(self.request('POST', '/api/photos', {}, {'Content-Length': str(30 * 1024 * 1024 + 1)})[0], 413)
+        self.assertEqual(self.request('POST', '/api/photos', {}, {'Content-Length': str(41 * 1024 * 1024 + 1)})[0], 413)
         self.assertEqual(self.request('POST', '/api/photos', payload, {'Content-Type': 'text/plain'})[0], 415)
         self.assertEqual(json.loads(self.request('GET', '/api/photos')[1]), [])
 
@@ -88,12 +93,25 @@ class ManagerTests(unittest.TestCase):
                         {**self.image_payload(size=(10, 10)), 'alt': ['not text']},
                         {**self.image_payload(size=(10, 10)), 'location': 'x' * 201},
                         {**self.image_payload(size=(10, 10)), 'camera': 'a' + chr(0) + 'b'},
-                        {'data': base64.b64encode(b'x' * (20 * 1024 * 1024 + 1)).decode()}]:
+                        {'data': base64.b64encode(b'x' * (30 * 1024 * 1024 + 1)).decode()}]:
             self.assertEqual(self.request('POST', '/api/photos', payload)[0], 400)
         with patch.object(manager.Image, 'MAX_IMAGE_PIXELS', 20):
             self.assertEqual(self.request('POST', '/api/photos', self.image_payload(size=(10, 10)))[0], 400)
         self.assertEqual(json.loads(self.request('GET', '/api/photos')[1]), [])
         self.assertFalse(list(self.root.glob('assets/photos/*')))
+
+    def test_accepts_images_up_to_30_mb_with_base64_overhead(self):
+        payload = self.image_payload(size=(10, 10))
+        raw = base64.b64decode(payload['data'])
+        payload['data'] = base64.b64encode(raw + b'\0' * (30 * 1024 * 1024 - len(raw))).decode()
+        status, body, _ = self.request('POST', '/api/photos', payload)
+        self.assertEqual(status, 201, body)
+        payload['data'] = base64.b64encode(raw + b'\0' * (30 * 1024 * 1024 + 1 - len(raw))).decode()
+        self.assertEqual(self.request('POST', '/api/photos', payload)[0], 400)
+        self.assertEqual(len(json.loads(self.request('GET', '/api/photos')[1])), 1)
+        ui = (ROOT / 'tools/photo-manager.html').read_text()
+        self.assertIn('up to 30 MB each', ui)
+        self.assertIn('file.size > 30 * 1024 * 1024', ui)
 
     def test_delete_is_manifest_only_and_validates_identifier(self):
         record = json.loads(self.request('POST', '/api/photos', self.image_payload(size=(10, 10)))[1])
