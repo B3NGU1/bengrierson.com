@@ -34,9 +34,17 @@
           <button type="button" data-view="shelf" aria-pressed="false">Bookshelf</button>
         </div>
       </div>
-      <!-- To add a book, copy an <li> below and put its front cover in assets/books/ (set width and height to the image's size). The link, edition and cover are optional. -->
+      <!-- To add a book, copy an <li> below. Put its front cover and spine images in assets/books/, set their sizes, and set the spine-ratio to spine width / cover width. Without images, delete the <button>; the bookshelf then shows a plain tile. -->
       <ul class="books" id="books">
-        <li><img class="cover" src="/assets/books/poor-charlies-almanack.jpg" width="351" height="500" alt="" loading="lazy"><cite><a href="https://stripe.press/book/poor-charlies-almanack">Poor Charlie’s Almanack</a></cite> <span class="author">Charles T. Munger<span class="edition"> · Stripe Press edition</span></span></li>
+        <li>
+          <button type="button" class="book" aria-pressed="false" aria-label="Show the spine of Poor Charlie’s Almanack by Charles T. Munger">
+            <span class="book-body" style="--spine-ratio: 0.189">
+              <img class="cover" src="/assets/books/poor-charlies-almanack.webp" width="877" height="1274" alt="">
+              <img class="spine" src="/assets/books/poor-charlies-almanack-spine.webp" width="166" height="1274" alt="">
+            </span>
+          </button>
+          <cite><a href="https://stripe.press/book/poor-charlies-almanack">Poor Charlie’s Almanack</a></cite> <span class="author">Charles T. Munger<span class="edition"> · Stripe Press edition</span></span>
+        </li>
       </ul>
     </main>
   </div>

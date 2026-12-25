@@ -1,4 +1,4 @@
-/* Switches the book list between list and bookshelf views and remembers the choice. */
+/* Switches the book list between list and bookshelf views, remembers the choice, and turns books to show their spines. */
 (function (root) {
   'use strict';
   const KEY = 'books-view';
@@ -16,6 +16,9 @@
     for (const button of buttons) button.addEventListener('click', () => {
       show(button.dataset.view);
       try { getStorage().setItem(KEY, button.dataset.view); } catch (error) { /* The switch still works. */ }
+    });
+    for (const book of books.querySelectorAll('.book')) book.addEventListener('click', () => {
+      book.setAttribute('aria-pressed', String(book.getAttribute('aria-pressed') !== 'true'));
     });
     control.hidden = false;
   }

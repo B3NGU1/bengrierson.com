@@ -26,20 +26,23 @@ p { margin: 0 0 22px; text-wrap: pretty; }
 .books { list-style: none; margin: 0; padding: 0; }
 .books cite { font-style: normal; }
 .books .author { color: var(--muted); font-size: 15px; }
-.books:not(.shelf) li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; padding-block: 8px; }
-.books:not(.shelf) .cover { display: none; }
+.books:not(.shelf) li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 14px; padding-block: 8px; }
+.books:not(.shelf) .book { display: none; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 5vw, 36px) clamp(16px, 4vw, 28px); align-items: end; padding-top: 8px; }
 .shelf li { position: relative; transition: transform .15s; }
-.shelf .cover { display: block; width: 100%; height: auto; border-radius: 3px; box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 10px 22px rgb(0 0 0 / .28); }
-.shelf .cover ~ * { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
-.shelf .cover ~ .author { pointer-events: none; }
-.shelf a { position: absolute; inset: 0; }
-.shelf li:not(:has(.cover)) a { padding: 14px; }
-.shelf li:has(a:focus-visible) { outline: 2px solid var(--link); outline-offset: 5px; }
-.shelf li:not(:has(.cover)) { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 2 / 3; padding: 14px; border-radius: 3px; background: var(--rule); line-height: 1.35; overflow: hidden; }
-.shelf .edition { display: none; }
-.shelf li:has(a):hover { transform: translateY(-4px); }
-@media (prefers-reduced-motion: reduce) { .shelf li { transition: none; } }
+.shelf li:hover { transform: translateY(-4px); }
+.shelf .edition, .shelf .book ~ * { display: none; }
+/* A 3D book: the front cover and spine are two sides of a box. --depth is the spine's width. */
+.book { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; perspective: 1000px; }
+.book-body { --depth: calc(var(--spine-ratio) * 100cqi); display: block; position: relative; transform-style: preserve-3d; transform: translateZ(calc(var(--depth) / -2)); transition: transform .8s cubic-bezier(.3, .1, .2, 1); }
+.book img { display: block; backface-visibility: hidden; }
+.book .cover { width: 100%; height: auto; border-radius: 0 3px 3px 0; transform: translateZ(calc(var(--depth) / 2)); box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 10px 22px rgb(0 0 0 / .28); transition: box-shadow .4s, filter .8s; }
+.book .spine { position: absolute; top: 0; left: calc(var(--depth) / -2); width: var(--depth); height: 100%; transform: rotateY(-90deg); }
+.book[aria-pressed="true"] .book-body { transform: translateZ(calc(var(--depth) / -2)) rotateY(62deg); }
+.book[aria-pressed="true"] .cover { box-shadow: none; filter: brightness(.8); }
+.shelf li:not(:has(.book)) { display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 2 / 3; padding: 14px; border-radius: 3px; background: var(--rule); line-height: 1.35; overflow: hidden; }
+.shelf li:not(:has(.book)) a::after { content: ""; position: absolute; inset: 0; }
+@media (prefers-reduced-motion: reduce) { .shelf li, .book-body, .book .cover { transition: none; } }
 .photos-page main { width: 100%; max-width: none; padding-bottom: 80px; }
 .photos-intro { width: min(100% - 48px, 720px); margin-inline: auto; margin-bottom: 44px; }
 .photos-intro h2 { margin-bottom: 12px; }
