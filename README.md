@@ -34,5 +34,5 @@ You can also send photos and captions to Hermes and ask it to add and publish th
 
 ```sh
 /usr/bin/python3 -m unittest discover -s tests -p 'test_photo_manager.py' -v
-node --test tests/gallery.test.cjs
+node --test tests/gallery.test.cjs tests/books.test.cjs
 ```
