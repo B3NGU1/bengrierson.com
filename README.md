@@ -2,6 +2,10 @@
 
 A static GitHub Pages website. Public gallery: <https://bengrierson.com/photos/>.
 
+## Add books
+
+Edit `books/index.html` and add one `<li>` per book, following the example comment in that file. Then commit and push with Git; the photo manager publishes only photos.
+
 ## Add photos yourself
 
 1. In this local website folder, double-click **Manage Photos.command**. Keep the Terminal window open; the browser opens the local manager at <http://127.0.0.1:8773/>.
