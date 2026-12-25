@@ -54,8 +54,8 @@ test('gallery renders images with intrinsic size, lazy loading, safe text captio
   assert.equal(image.height, 900);
   assert.equal(image.loading, 'lazy');
   assert.equal(image.alt, 'Street');
-  assert.equal(figure.children[1].children[0].textContent, '<script>bad</script>, 2026');
-  assert.equal(figure.children[1].children[1].textContent, 'Sony');
+  assert.equal(figure.children[1].textContent, '<script>bad</script>, 2026');
+  assert.equal(link.children[1].textContent, 'Sony');
   assert.equal(doc.nodes['gallery-status'].hidden, true);
 });
 
@@ -72,4 +72,11 @@ test('empty gallery and loading failures give honest visible messages', async ()
   assert.match(doc.nodes['gallery-status'].textContent, /couldn’t load/i);
   await loadGallery(doc, async () => ({ok:true,json:async () => []}));
   assert.equal(doc.nodes['gallery-status'].textContent, 'No photos yet.');
+});
+
+test('an enlarged photo starts exactly over its thumbnail', () => {
+  const { transformBetween } = require(script);
+  assert.equal(
+    transformBetween({ left: 24, top: 300, width: 250, height: 150 }, { left: 100, top: 50, width: 1000, height: 600 }),
+    'translate(-76px, 250px) scale(0.25, 0.25)');
 });

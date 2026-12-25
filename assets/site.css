@@ -49,10 +49,19 @@ p { margin: 0 0 22px; text-wrap: pretty; }
 .photos-intro p { margin: 0; color: var(--muted); }
 .gallery { width: min(100% - 48px, 1120px); margin-inline: auto; columns: 3; column-gap: 32px; }
 .photo { break-inside: avoid; margin: 0 0 32px; }
-.photo a { display: block; }
+.photo a { display: block; position: relative; }
 .photo img { display: block; width: 100%; height: auto; background: var(--rule); }
 .photo figcaption { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; }
-.photo .camera { color: var(--muted); font-size: 13px; line-height: 19px; }
+/* The camera name appears over the photo on hover or keyboard focus, and always on touch screens. */
+.photo .camera { position: absolute; inset: auto 0 0; padding: 32px 12px 9px; background: linear-gradient(transparent, rgb(0 0 0 / .55)); color: #fff; font-size: 13px; line-height: 19px; opacity: 0; transition: opacity .2s; }
+.photo a:hover .camera, .photo a:focus-visible .camera { opacity: 1; }
+@media (hover: none) { .photo .camera { opacity: 1; } }
+.photo a { cursor: zoom-in; }
+.photo-viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / .88); overflow: hidden; }
+.photo-viewer::backdrop { background: none; }
+.photo-viewer button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-out; }
+.photo-viewer button:focus-visible { outline: none; }
+.photo-viewer img { display: block; width: auto; height: auto; max-width: 92vw; max-height: 90vh; transform-origin: 0 0; }
 .gallery-message { width: min(100% - 48px, 720px); margin: 0 auto; color: var(--muted); font-size: 16px; }
 [hidden] { display: none !important; }
 @media (max-width: 800px) { .gallery { columns: 2; column-gap: 24px; } }
